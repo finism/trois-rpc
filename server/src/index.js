@@ -3,10 +3,6 @@ require("dotenv").config();
 const express = require("express");
 const { Client } = require("@xhayper/discord-rpc");
 
-// ---------------------------------------------------------------------------
-// Configuration
-// ---------------------------------------------------------------------------
-
 const {
   DISCORD_CLIENT_ID,
   PORT = 9877,
@@ -25,10 +21,6 @@ console.log("[config] Client ID:", DISCORD_CLIENT_ID, "| image:", LARGE_IMAGE_KE
 
 const RECONNECT_DELAY_MS = 15000;
 const SEEK_TOLERANCE_MS = 2000; // écart de position au-delà duquel on renvoie les timestamps
-
-// ---------------------------------------------------------------------------
-// Client Discord (avec reconnexion automatique)
-// ---------------------------------------------------------------------------
 
 const rpc = new Client({ clientId: DISCORD_CLIENT_ID });
 let discordReady = false;
@@ -62,10 +54,6 @@ rpc.on("disconnected", () => {
 });
 
 connectDiscord();
-
-// ---------------------------------------------------------------------------
-// Rich Presence
-// ---------------------------------------------------------------------------
 
 let lastUpdateAt = 0;
 let activityIsSet = false;
@@ -110,7 +98,7 @@ async function applyActivity({ track, alias, album, currentTime, duration, pause
   const activity = {
     type: 2, // Listening
     details: fitText(track),
-    state: fitText(album ? `${alias} — ${album}` : alias),
+    state: fitText(album ? `${alias} - ${album}` : alias),
     largeImageKey: LARGE_IMAGE_KEY,
     largeImageText: fitText(LARGE_IMAGE_TEXT),
     smallImageKey: paused ? "pause" : "play",
@@ -136,7 +124,7 @@ async function applyActivity({ track, alias, album, currentTime, duration, pause
     activityIsSet = true;
     // Un simple recalage de la barre de progression n'est pas affiché.
     if (changedTrack) {
-      console.log(`[activity] ${track} — ${alias}${album ? " / " + album : ""}${paused ? " (pause)" : ""}`);
+      console.log(`[activity] ${track} - ${alias}${album ? " / " + album : ""}${paused ? " (pause)" : ""}`);
     }
   } catch (err) {
     lastKey = null; // réessaiera à la prochaine mise à jour
@@ -163,10 +151,6 @@ setInterval(() => {
     clearActivityIfNeeded();
   }
 }, 5000);
-
-// ---------------------------------------------------------------------------
-// Serveur HTTP local
-// ---------------------------------------------------------------------------
 
 const app = express();
 
@@ -203,10 +187,6 @@ app
     console.error(`[server] Impossible d'écouter sur le port ${PORT}:`, err.message);
     process.exit(1);
   });
-
-// ---------------------------------------------------------------------------
-// Arrêt propre
-// ---------------------------------------------------------------------------
 
 async function shutdown() {
   console.log("\n[server] Arrêt en cours...");

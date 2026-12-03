@@ -20,7 +20,6 @@
   // Marqueur visible dans l'inspecteur (<html data-trois-rpc>) pour vérifier que le script tourne.
   document.documentElement.dataset.troisRpc = "1.2.1";
 
-  // État courant identifié pour le morceau en cours
   let current = {
     track: null,
     alias: null,
@@ -68,12 +67,8 @@
     post("/stop", {});
   }
 
-  // ---------------------------------------------------------------------
-  // 1) Interception des appels fetch() du site vers /api/live/heartbeat
-  //    pour connaître titre / artiste / album en cours.
-  //    @run-at document-start garantit qu'on patche avant le chargement
-  //    du bundle JS du site.
-  // ---------------------------------------------------------------------
+  // fetch() est patché avant le chargement du site (run-at document-start) pour lire
+  // titre, artiste et album dans les heartbeats envoyés à /api/live/heartbeat
   const win = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
   const originalFetch = win.fetch;
 
@@ -108,12 +103,8 @@
     return originalFetch.apply(this, arguments);
   };
 
-  // ---------------------------------------------------------------------
-  // 2) Repérage du lecteur audio. Le site joue le son via un `new Audio()`
-  //    qui n'est PAS inséré dans la page : on ne peut pas le trouver dans le
-  //    DOM. On intercepte donc play() pour récupérer l'élément, puis on
-  //    écoute ses évènements directement.
-  // ---------------------------------------------------------------------
+  // Le son passe par un new Audio() qui n'est jamais ajouté à la page : on intercepte
+  // play() pour récupérer l'élément et écouter ses events
   let boundAudio = null;
 
   function getAudioEl() {
@@ -147,9 +138,6 @@
     return originalPlay.apply(this, arguments);
   };
 
-  // ---------------------------------------------------------------------
-  // 3) Signal d'arrêt quand on quitte/ferme la page, afin que la Rich Presence disparaisse plus vite que
-  //    le délai d'inactivité par défaut du bridge.
-  // ---------------------------------------------------------------------
+  // En quittant la page, on prévient le bridge pour effacer la présence sans attendre le délai
   window.addEventListener("pagehide", sendStop);
 })();
